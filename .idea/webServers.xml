@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="9fa49d9c-c680-4d73-881b-81eac3e1592b" name="AMS">
+        <fileTransfer rootFolder="/home/victor/AMS" accessType="SFTP" host="127.0.0.1" port="2222" sshConfigId="0db97eff-db79-45d1-acb4-e40fcf0faa05" sshConfig="victor@127.0.0.1:2222 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>
