@@ -1,0 +1,7 @@
+ALERTE SYSTEME - AMS MONITORING
+-------------------------------
+Une situation de crise a été détectée sur le serveur.
+Détails :
+{details}
+
+Date de l'alerte : {date}
