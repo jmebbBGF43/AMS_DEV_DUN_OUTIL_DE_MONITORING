@@ -33,6 +33,11 @@ def envoyer_alerte_template(situation, date_heure):
     corps = template.format(details=situation, date=date_heure)
     envoyer_alerte("ALERTE CRITIQUE", corps)
 
+def envoyer_alerte_template_cert(titre, lien, date_pub):
+    with open("template_mail_cert.txt", "r") as f:
+        template = f.read()
+    corps = template.format(title=titre, link=lien, date=date_pub)
+    envoyer_alerte("ALERTE CERT", corps)
 
 if __name__ == "__main__":
     #envoyer_alerte("ALERTE CRITIQUE", "test")

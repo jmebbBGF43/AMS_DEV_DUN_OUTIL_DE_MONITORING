@@ -1,6 +1,7 @@
 import requests as req
 import xml.etree.ElementTree as ET
 import sqlite3 as sql
+import detection
 
 
 def get_cert_alert():
@@ -29,6 +30,7 @@ def save_cert_to_db(alert_data):
         last_saved = c.fetchone()
 
         if not last_saved or last_saved[0] != alert_data[0]:
+            detection.alert_cert(alert_data[0], alert_data[1], alert_data[2])
             c.execute("INSERT INTO cert_alerts (title, link, alert_date) VALUES (?, ?, ?)", alert_data)
             print(f"Nouvelle alerte CERT enregistré : {alert_data[0]}")
         conn.commit()

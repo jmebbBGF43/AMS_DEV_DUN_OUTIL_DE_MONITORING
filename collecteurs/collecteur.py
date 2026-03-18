@@ -3,13 +3,8 @@ import psutil as ps
 import sqlite3 as sql
 import os
 import shutil
-import mail
-from datetime import datetime
 
 DB_PATH = "/home/victor/AMS/collecteurs/monitoring.db"
-date = datetime.now()
-date_1 = date + timedelta(hours=1)
-date = date_1.strftime("%Y-%m-%d %H:%M:%S")
 
 def init_db():
     conn = sql.connect(DB_PATH)
@@ -27,9 +22,6 @@ def save_all(cpu, ram, disk_io, disk_bash, users_bash):
     conn.close()
 
 def get_cpu():
-    for i in ps.cpu_percent(interval=1, percpu=True):
-        if i > 95:
-            mail.envoyer_alerte_template("CPU OVER USED", date)
     return ps.cpu_percent(interval=1, percpu=True)
 
 def get_ram():

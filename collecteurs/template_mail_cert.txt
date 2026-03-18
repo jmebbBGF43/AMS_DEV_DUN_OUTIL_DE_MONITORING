@@ -1,0 +1,6 @@
+ALERTE CERT - AMS MONITORING
+-------------------------------
+Une nouvelle alert CERT a été détectée :
+    - Tire : {title}
+    - Lien : {link}
+    - Date de l'alerte : {date}
