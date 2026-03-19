@@ -5,6 +5,7 @@ import os
 import shutil
 
 DB_PATH = "/home/victor/AMS/collecteurs/monitoring.db"
+HYSTORY_LENGHT = 1
 
 def init_db():
     conn = sql.connect(DB_PATH)
@@ -17,7 +18,7 @@ def save_all(cpu, ram, disk_io, disk_bash, users_bash):
     conn = sql.connect(DB_PATH)
     c = conn.cursor()
     c.execute("INSERT INTO metrics (cpu_percent, ram_percent, disk_read_mo, disk_write_mo, disk_occupation_raw, users_list_raw) VALUES (?, ?, ?, ?, ?, ?)",(str(cpu), ram, disk_io[0], disk_io[1], disk_bash, users_bash))
-    c.execute("DELETE FROM metrics WHERE timestamp < datetime('now', '-1 days')")
+    c.execute(f"DELETE FROM metrics WHERE timestamp < datetime('now', '-{HYSTORY_LENGHT} days')")
     conn.commit()
     conn.close()
 
