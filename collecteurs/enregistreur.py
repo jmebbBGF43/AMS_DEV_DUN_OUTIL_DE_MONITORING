@@ -4,7 +4,7 @@ import shutil
 from datetime import datetime
 import collecteur as col
 
-DB_PATH = "monitoring.db"
+DB_PATH = "/home/victor/AMS/collecteurs/monitoring.db"
 HYSTORY_LENGHT = 1
 IP_LIST = ["10.0.2.2"]
 
@@ -65,16 +65,16 @@ def restore_point(backup_name):
 
 
 init_db()
-for ip in IP_LIST:
-    cpu_val = col.get_cpu()
-    ram_val = col.get_ram()
-    io_val = col.get_disk_io()
-    disk_report = col.get_disk_bash()
-    users_report = col.get_users_bash()
-    host = col.get_host()
-    save_all(cpu_val, ram_val, io_val, disk_report, users_report, host)
+#for ip in IP_LIST:
+cpu_val = col.get_cpu()
+ram_val = col.get_ram()
+io_val = col.get_disk_io()
+disk_report = col.get_disk_bash()
+users_report = col.get_users_bash()
+host = col.get_host()
+save_all(cpu_val, ram_val, io_val, disk_report, users_report, host)
 
-    print(f"--- Rapport de collecte {host} ---")
-    print(f"CPU: {cpu_val}% | RAM: {ram_val}%")
-    print(f"I/O Disque: Lu {io_val[0]} Mo / Ecrit {io_val[1]} Mo")
-    print("-------------------------------------------------------")
+print(f"--- Rapport de collecte {host} ---")
+print(f"CPU: {cpu_val}% | RAM: {ram_val}%")
+print(f"I/O Disque: Lu {io_val[0]} Mo / Ecrit {io_val[1]} Mo")
+print("-------------------------------------------------------")
