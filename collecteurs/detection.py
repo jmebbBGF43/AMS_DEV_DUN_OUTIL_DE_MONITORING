@@ -1,58 +1,72 @@
 import mail
 from datetime import datetime, timedelta
-import psutil as ps
-import subprocess as sub
 import os
+import sqlite3 as sql
 
-LOCK_FILE = "/home/victor/AMS/collecteurs/alerte.lock"
+DB_PATH = "/home/victor/AMS/collecteurs/monitoring.db"
+LOCK_PATH = "/home/victor/AMS/collecteurs/locks/"
 MAX_CPU = 95
 MAX_RAM = 95
 MAX_DISK = 97
 
+os.makedirs(LOCK_PATH, exist_ok=True)
+
 def alert_condes():
     date_alerte = (datetime.now() + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+    conn = sql.connect(DB_PATH)
+    cursor = conn.cursor()
 
-    cpu_cores = ps.cpu_percent(interval=1, percpu=True)
-    ram = ps.virtual_memory().percent
-    res = sub.run(["bash", "/home/victor/AMS/collecteurs/diskU.sh"], capture_output=True, text=True)
+    cursor.execute("SELECT DISTINCT hostname FROM metrics")
+    hostlist = cursor.fetchall()
 
-    alerte_msg = ""
+    for (host,) in hostlist:
+        cursor.execute("""
+            SELECT cpu_percent, ram_percent, disk_occupation_raw 
+            FROM metrics WHERE hostname = ? 
+            ORDER BY timestamp DESC LIMIT 1
+        """, (host,))
+        row = cursor.fetchone()
 
-    for i, coeur in enumerate(cpu_cores):
-        if coeur > MAX_CPU:
-            alerte_msg += f"- CPU Coeur {i} : {coeur}%\n"
+        if not row: continue
 
-    if ram > MAX_RAM:
-        alerte_msg += f"- RAM : {ram}%\n"
+        cpu_raw, ram, disk_raw = row
+        alerte_msg = ""
 
-    for ligne in res.stdout.splitlines():
-        if ligne.startswith("/dev/"):
-            parts = ligne.split()
-            pourcent = float(parts[-2].replace('%', ''))
-            mnt = parts[-1]
-            if pourcent > MAX_DISK:
-                alerte_msg += f"- Disque {mnt} : {pourcent}%\n"
+        cpu_list = [float(x.strip()) for x in cpu_raw.strip('[]').split(',')]
+        for i, val in enumerate(cpu_list):
+            if val > MAX_CPU:
+                alerte_msg += f"- CPU Coeur {i} : {val}%\n"
 
-    if alerte_msg:
-        if os.path.exists(LOCK_FILE):
-            creation_time = os.path.getmtime(LOCK_FILE)
-            if datetime.now().timestamp() - creation_time > 3600:
-                os.remove(LOCK_FILE)
-        if not os.path.exists(LOCK_FILE):
-            mail.envoyer_alerte_template(alerte_msg, date_alerte)
-            with open(LOCK_FILE, "w") as f:
-                f.write(date_alerte)
-            print("Alerte envoyé")
+        if ram > MAX_RAM:
+            alerte_msg += f"- RAM : {ram}%\n"
+
+        for ligne in disk_raw.splitlines():
+            if ligne.startswith("/dev/"):
+                parts = ligne.split()
+                pourcent = float(parts[-2].replace('%', ''))
+                if pourcent > MAX_DISK:
+                    alerte_msg += f"- Disque {parts[-1]} : {pourcent}%\n"
+
+        lock_path = os.path.join(LOCK_FOLDER, f"{host}.lock")
+
+        if alerte_msg:
+            msg = f"Machine: {host}\n" + alerte_msg
+            send = False
+
+            if os.path.exists(lock_path):
+                if datetime.now().timestamp() - os.path.getmtime(lock_path) > 3600:
+                    send = True
+            else:
+                send = True
+
+            if send:
+                mail.envoyer_alerte_template(msg, date_alerte)
+                with open(lock_path, "w") as f:
+                    f.write(date_alerte)
+                print(f"Alerte envoyée pour {host}")
         else:
-            print("Crise détectée mais alerte déjà envoyée")
-    else:
-        if os.path.exists(LOCK_FILE):
-            os.remove(LOCK_FILE)
-            print("Retour à la normale")
+            if os.path.exists(lock_path):
+                os.remove(lock_path)
+                print(f"Retour à la normale pour {host}")
 
-def alert_cert(title, link, pub_date):
-    mail.envoyer_alerte_template_cert(title, link, pub_date)
-    return
-
-if __name__ == "__main__":
-    alert_condes()
+    conn.close()

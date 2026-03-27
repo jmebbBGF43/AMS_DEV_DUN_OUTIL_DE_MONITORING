@@ -3,10 +3,11 @@ import os
 import shutil
 from datetime import datetime
 import collecteur as col
+import json
+import subprocess as sub
 
 DB_PATH = "/home/victor/AMS/collecteurs/monitoring.db"
 HYSTORY_LENGHT = 1
-IP_LIST = ["10.0.2.2"]
 
 def init_db():
     conn = sql.connect(DB_PATH)
@@ -64,17 +65,54 @@ def restore_point(backup_name):
         print("Fichier de sauvegarde introuvable.")
 
 
-init_db()
-#for ip in IP_LIST:
-cpu_val = col.get_cpu()
-ram_val = col.get_ram()
-io_val = col.get_disk_io()
-disk_report = col.get_disk_bash()
-users_report = col.get_users_bash()
-host = col.get_host()
-save_all(cpu_val, ram_val, io_val, disk_report, users_report, host)
+IP_LIST = ["192.168.56.102", "192.168.56.101"] 
 
-print(f"--- Rapport de collecte {host} ---")
-print(f"CPU: {cpu_val}% | RAM: {ram_val}%")
-print(f"I/O Disque: Lu {io_val[0]} Mo / Ecrit {io_val[1]} Mo")
-print("-------------------------------------------------------")
+
+def collect_remote_data(ip):
+    if ip == "192.168.56.102":
+        user = "victor"
+    else:
+        user = "victor2"
+    path = f"/home/{user}/AMS/collecteurs/export.py"
+    try:
+        cmd = ["ssh", f"{user}@{ip}", f"python3 {path}"]
+        result = sub.run(cmd, capture_output=True, text=True, timeout=15)
+
+        if result.returncode == 0:
+            return json.loads(result.stdout)
+        else:
+            print(f"Erreur SSH sur {ip}: {result.stderr}")
+    except Exception as e:
+        print(f"Impossible de contacter {ip}: {e}")
+    return None
+
+init_db()
+
+for ip in IP_LIST:
+    print(f"Collecte sur {ip}")
+    if ip == "192.168.56.102":
+        data = {
+            "cpu": col.get_cpu(),
+            "ram": col.get_ram(),
+            "disk_io": col.get_disk_io(),
+            "disk_bash": col.get_disk_bash(),
+            "users_bash": col.get_users_bash(),
+            "hostname": col.get_host()
+        }
+    else:
+        data = collect_remote_data(ip)
+
+    if data:
+        save_all(
+            data["cpu"],
+            data["ram"],
+            data["disk_io"],
+            data["disk_bash"],
+            data["users_bash"],
+            data["hostname"]
+        )
+        print(f"Données de {data['hostname']} enregistrées.")
+        print(f"--- Rapport de collecte {data['hostname']} ---")
+        print(f"CPU: {data['cpu']}% | RAM: {data['ram']}%")
+        print(f"I/O Disque: Lu {data['disk_io'][0]} Mo / Ecrit {data['disk_io'][1]} Mo")
+        print("-------------------------------------------------------")

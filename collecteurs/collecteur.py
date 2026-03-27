@@ -1,5 +1,9 @@
 import subprocess as sub
 import psutil as ps
+import socket
+
+def get_host():
+    return socket.gethostname()
 
 def get_cpu():
     return ps.cpu_percent(interval=1, percpu=True)
@@ -12,15 +16,10 @@ def get_disk_io():
     return round(io.read_bytes / (1024 ** 2), 2), round(io.write_bytes / (1024 ** 2), 2)
 
 def get_disk_bash():
-    res = sub.run(["bash", "/home/victor/AMS/collecteurs/diskU.sh"], capture_output=True, text=True)
+    res = sub.run(["bash", f"/home/victor/AMS/collecteurs/diskU.sh"], capture_output=True, text=True)
     return res.stdout
 
 def get_users_bash():
-    res2 = sub.run(["bash", "/home/victor/AMS/collecteurs/user.sh"], capture_output=True, text=True)
+    res2 = sub.run(["bash", f"/home/victor/AMS/collecteurs/user.sh"], capture_output=True, text=True)
     return res2.stdout
-
-def get_host():
-    res = sub.run(["bash", "/home/victor/AMS/collecteurs/host.sh"], capture_output=True, text=True)
-    return res.stdout.strip()
-
 
