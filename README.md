@@ -1,18 +1,18 @@
-# AMS - Système de Monitoring Centralisé (Linux)
+# AMS - Système de Monitoring Centralisé 
 
-## 📌 Présentation du projet
+## Présentation du projet
 Ce projet a été développé dans le cadre du module **AMS**. Il s'agit d'une solution complète de monitoring permettant de collecter, centraliser et visualiser les performances (CPU, RAM, Disques, Utilisateurs) d'un parc de machines Linux.
 
 Le système repose sur une architecture **Agentless** : une machine "Host" se connecte via SSH aux machines clientes pour exécuter des sondes, récupérer leurs métriques, les stocker dans une base de données **SQLite3** unique et générer des rapports visuels.
 
-## 🚀 Fonctionnalités
+## Fonctionnalités
 * **Collecte Multi-sources** : Récupération des données via Python (psutil) et scripts Bash (df, who).
 * **Centralisation** : Stockage de toutes les métriques du parc dans une base de données unique.
 * **Visualisation** : Génération automatique de graphiques temporels (Pygal) pour chaque machine du parc.
 * **Alerting** : Détection de situations de crise (seuils critiques) et envoi d'e-mails d'alerte sécurisés (SMTP SSL).
 * **Veille de Sécurité** : Intégration du flux RSS du **CERT-FR** pour surveiller les dernières vulnérabilités.
 
-## 🏗️ Architecture Technique
+## Architecture Technique
 * **Langage** : Python 3
 * **Base de données** : SQLite3 (avec gestion de l'historique tournant)
 * **Communication** : SSH (Authentification par clés RSA/ED25519)
@@ -21,7 +21,7 @@ Le système repose sur une architecture **Agentless** : une machine "Host" se co
 
 ---
 
-## 🛠️ Installation et Mise en place
+## Installation et Mise en place
 
 ### 1. Prérequis
 Sur la machine **Host** et les **Clients** :
@@ -63,13 +63,13 @@ Ajoutez ces tâches à votre crontab (crontab -e) :
 
 ---
 
-## 📊 Visualisation
+## Visualisation
 Le module char.py génère des graphiques SVG pour chaque machine présente dans la base :
 * nom-machine_chart_systeme.svg : Évolution CPU, RAM et occupation des partitions.
 * nom-machine_chart_io.svg : Activité de lecture/écriture disque (Mo).
 * nom-machine_chart_user.svg : Nombre d'utilisateurs connectés.
 
-## 🛡️ Gestion de crise
+## Gestion de crise
 Le module detection.py surveille les seuils critiques (CPU > 95%, RAM > 95%, Disque > 97%). 
 * **Mécanisme de Lock** : Un fichier .lock évite le spam. Une seule alerte est envoyée par heure tant que le problème persiste.
 * **Auto-résolution** : Le verrou est levé automatiquement dès que les indicateurs redeviennent sains.
